@@ -67,8 +67,9 @@ const lum = (hex) => {
 // ------------------------------------------------------------
 //  Decal = shape-shaped plane with a canvas livery painted on it
 // ------------------------------------------------------------
-function makeDecal(shape, zFace, draw) {
-  const geo = new THREE.ShapeGeometry(shape, 32);
+function makeDecal(shape, zFace, draw, taper = null, segs = 24) {
+  // segs harus sama dengan curveSegments bodinya, supaya stiker menempel pas (tidak tenggelam/berkedip)
+  const geo = new THREE.ShapeGeometry(shape, segs);
   geo.computeBoundingBox();
   const bb = geo.boundingBox;
   const w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y;
@@ -86,8 +87,17 @@ function makeDecal(shape, zFace, draw) {
       map: tex, transparent: true, side: THREE.DoubleSide, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08,
       polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
     });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.z = side * (zFace + 0.0015);
+    let mesh;
+    if (taper) {
+      const g = geo.clone();
+      const pp = g.attributes.position;
+      for (let i = 0; i < pp.count; i++) pp.setZ(i, side * (zFace + 0.004) * taper(pp.getX(i), pp.getY(i)));
+      g.computeVertexNormals();
+      mesh = new THREE.Mesh(g, mat);
+    } else {
+      mesh = new THREE.Mesh(geo, mat);
+      mesh.position.z = side * (zFace + 0.003);
+    }
     return { canvas, tex, mesh, mirrored: side < 0 };
   });
 
@@ -124,6 +134,287 @@ function makeDecal(shape, zFace, draw) {
     }
   }
   return { meshes: sides.map((s) => s.mesh), paint };
+}
+
+
+// =============================================================
+//  BEBEK / UNDERBONE (Suzuki Satria 2-tak) — profil diukur dari
+//  foto samping unit asli (skala 1.6 mm/px), lebar dari foto
+//  depan & belakang. Depan = +X, atas = +Y, lebar = Z.
+// =============================================================
+const UB_S = 0.0016;
+const P = (px, py) => new THREE.Vector2((px - 718) * UB_S, (775 - py) * UB_S);
+const P3 = (px, py, z = 0) => v3((px - 718) * UB_S, (775 - py) * UB_S, z);
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+function splineShape(pts) {
+  const v = pts.map(([x, y]) => P(x, y));
+  const s = new THREE.Shape();
+  s.moveTo(v[0].x, v[0].y);
+  s.splineThru(v.slice(1).concat([v[0]]));
+  return s;
+}
+
+// lebar meruncing: z dikali fn(x,y)
+function taperGeo(geo, fn) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * fn(p.getX(i), p.getY(i)));
+  p.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function bodyPanel(shape, depth, bevel, mat, fn) {
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 6, curveSegments: 48,
+  });
+  g.translate(0, 0, -depth / 2);
+  if (fn) taperGeo(g, fn);
+  return new THREE.Mesh(g, mat);
+}
+
+function buildUnderbone({ bike, bodywork, M, airCooled }) {
+  const decals = [];
+  const R = 0.285;
+  const FRONT = P3(1112, 598), REAR = P3(322, 600);
+  FRONT.y = R; REAR.y = R;
+  const HEAD = P3(965, 262);
+  const PIVOT = P3(575, 560);
+  const silverPlastic = new THREE.MeshPhysicalMaterial({ color: 0xc8c8c8, metalness: 0.55, roughness: 0.35, clearcoat: 0.6 });
+  const amber = new THREE.MeshStandardMaterial({ color: 0xff9a1a, emissive: 0xff7a00, emissiveIntensity: 0.7 });
+
+  // ---------- roda palang 6 + cakram ganda ----------
+  function wheel(center, front) {
+    const g = new THREE.Group();
+    g.position.copy(center);
+    const spin = new THREE.Group();
+    g.add(spin);
+    spin.add(new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.042, 24, 72), M.rubber));
+    spin.add(new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.013, 12, 72), M.wheel));
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const sp = new THREE.Mesh(new RoundedBoxGeometry(0.17, 0.03, 0.026, 2, 0.008), M.wheel);
+      sp.position.set(Math.cos(a) * 0.105, Math.sin(a) * 0.105, 0);
+      sp.rotation.z = a;
+      spin.add(sp);
+    }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.11, 24), M.alu);
+    hub.rotation.x = Math.PI / 2;
+    spin.add(hub);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(front ? 0.13 : 0.11, front ? 0.13 : 0.11, 0.005, 48), M.disc);
+    disc.rotation.x = Math.PI / 2;
+    disc.position.z = front ? 0.05 : -0.055;
+    spin.add(disc);
+    if (!front) {
+      const spr = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.01, 36), M.gold);
+      spr.rotation.x = Math.PI / 2;
+      spr.position.z = 0.06;
+      spin.add(spr);
+    }
+    const cal = new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.045, 0.035, 2, 0.01), M.black);
+    cal.position.set(front ? -0.1 : 0.04, front ? 0.07 : 0.09, front ? 0.065 : -0.07);
+    cal.rotation.z = front ? 0.6 : -0.4;
+    g.add(cal);
+    bike.add(g);
+    return { g, spin };
+  }
+  const wF = wheel(FRONT, true);
+  const wR = wheel(REAR, false);
+
+  // ---------- garpu depan ----------
+  const forkDir = HEAD.clone().sub(FRONT);
+  for (const z of [-0.07, 0.07]) {
+    const a = v3(FRONT.x, FRONT.y, z);
+    const mid = a.clone().add(forkDir.clone().multiplyScalar(0.55));
+    const top = a.clone().add(forkDir.clone().multiplyScalar(1.04));
+    bike.add(rod(a, mid, 0.026, M.alu));
+    bike.add(rod(mid.clone().sub(forkDir.clone().multiplyScalar(0.05)), top, 0.018, M.chrome));
+  }
+
+  // ---------- rangka underbone (kelihatan saat Lepas Bodi) ----------
+  const spine = new THREE.CatmullRomCurve3([HEAD, P3(890, 350), P3(790, 455), P3(700, 515), PIVOT]);
+  bike.add(new THREE.Mesh(new THREE.TubeGeometry(spine, 48, 0.034, 12), M.alu));
+  for (const z of [-0.07, 0.07]) {
+    const rail = new THREE.CatmullRomCurve3([P3(700, 500, z * 0.6), P3(560, 430, z), P3(400, 360, z), P3(230, 310, z * 0.7)]);
+    bike.add(new THREE.Mesh(new THREE.TubeGeometry(rail, 32, 0.014, 8), M.alu));
+    bike.add(rod(v3(PIVOT.x, PIVOT.y, z), v3(REAR.x, REAR.y, z * 1.15), 0.024, M.alu)); // swing arm (di dalam cover silver ±0.11)
+    bike.add(rod(P3(690, 615, z * 2), P3(690, 615, z * 3.4), 0.011, M.chrome)); // footpeg
+    bike.add(rod(P3(605, 690, z * 1.4), P3(590, 772, z * 2), 0.012, M.black)); // standar tengah
+  }
+  // baut poros swing arm: menonjol keluar dari cover silver (cover di z ±0.11) + kepala baut
+  bike.add(rod(v3(PIVOT.x, PIVOT.y, -0.125), v3(PIVOT.x, PIVOT.y, 0.125), 0.018, M.alu));
+  for (const z of [-0.128, 0.128]) {
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 6), M.chrome);
+    nut.rotation.x = Math.PI / 2;
+    nut.position.set(PIVOT.x, PIVOT.y, z);
+    bike.add(nut);
+  }
+  bike.add(rod(P3(470, 575), P3(560, 445), 0.012, M.chrome)); // monoshock
+  bike.add(rod(P3(485, 555), P3(545, 465), 0.028, M.red || M.tail, 16));
+  for (const dy of [0.05, -0.05]) bike.add(rod(v3(0.02, 0.33 + dy * 0.6, 0.075), v3(REAR.x, REAR.y + dy * 1.4, 0.075), 0.006, M.black, 6));
+
+  // ---------- mesin 2-tak jet cooled ----------
+  const crank = new THREE.Mesh(new RoundedBoxGeometry(0.3, 0.24, 0.24, 3, 0.05), M.black);
+  crank.position.copy(P3(735, 560));
+  bike.add(crank);
+  const clutch = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.035, 40), M.black);
+  clutch.rotation.x = Math.PI / 2;
+  clutch.position.copy(P3(740, 560, 0.125));
+  bike.add(clutch);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.008, 8, 40, Math.PI * 0.9), M.red || M.tail);
+  ring.position.copy(P3(740, 560, 0.145));
+  ring.rotation.z = Math.PI * 1.05;
+  bike.add(ring);
+  const mag = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 32), M.engine);
+  mag.rotation.x = Math.PI / 2;
+  mag.position.copy(P3(760, 555, -0.125));
+  bike.add(mag);
+  const cyl = new THREE.Group();
+  cyl.position.copy(P3(855, 505));
+  cyl.rotation.z = 0.38; // silinder rebah ke depan
+  bike.add(cyl);
+  cyl.add(new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.13, 0.13, 2, 0.02), M.engine));
+  for (let i = 0; i < 6; i++) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.18, 0.18), M.alu);
+    fin.position.x = -0.07 + i * 0.03;
+    cyl.add(fin);
+  }
+  const shroud = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.2, 0.06, 3, 0.025), M.black); // tutup kipas "Jet Cooled"
+  shroud.position.set(-0.02, 0.0, -0.085); // di dalam bodi depan, tidak sejajar sisinya
+  cyl.add(shroud);
+  bike.add(rod(P3(660, 470), P3(560, 455), 0.028, M.alu)); // karbu
+
+  // ---------- knalpot racing (expansion chamber kanan) ----------
+  const path = new THREE.CatmullRomCurve3([
+    P3(880, 545, 0.05), P3(896, 612, 0.1), P3(852, 664, 0.15), P3(760, 680, 0.175), P3(650, 668, 0.18),
+    P3(560, 632, 0.175), P3(482, 578, 0.165), P3(428, 530, 0.16),
+  ]);
+  const rFn = (t) =>
+    t < 0.12 ? 0.018 + (t / 0.12) * 0.006
+    : t < 0.45 ? 0.024 + ((t - 0.12) / 0.33) * 0.034
+    : t < 0.62 ? 0.058
+    : t < 0.9 ? 0.058 - ((t - 0.62) / 0.28) * 0.036
+    : 0.022;
+  bike.add(new THREE.Mesh(chamberGeo(path, rFn), M.chamber));
+  const silA = P3(432, 526, 0.165), silB = P3(240, 426, 0.165);
+  bike.add(rod(silA, silB, 0.036, M.chamber, 24));
+  const endCap = rod(silB, silB.clone().add(silB.clone().sub(silA).normalize().multiplyScalar(0.03)), 0.017, M.chrome, 16);
+  bike.add(endCap);
+  const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 24), M.black);
+  badge.scale.set(1.5, 1, 0.9);
+  badge.position.copy(silA.clone().lerp(silB, 0.6)).add(v3(0, 0, 0.034));
+  badge.rotation.set(Math.PI / 2, 0, Math.atan2(silB.y - silA.y, silB.x - silA.x));
+  bike.add(badge);
+  const stinger = silB.clone().add(silB.clone().sub(silA).normalize().multiplyScalar(0.05));
+
+  // ---------- bodi ----------
+  const tFront = (x, y) => 0.58 + 0.42 * clamp01((y - 0.15) / 0.55);
+  const tRear = (x, y) => 0.5 + 0.5 * clamp01((x + 0.89) / 0.55);
+  const tSeat = (x, y) => 0.62 + 0.38 * clamp01((x + 0.86) / 0.45);
+
+  // bodi depan "Lumba"
+  const frontShape = splineShape([
+    [862, 256], [930, 240], [1000, 242], [1042, 292], [1056, 332], [1016, 402], [996, 480], [966, 565],
+    [916, 640], [882, 668], [866, 624], [842, 652], [812, 668], [792, 630], [790, 552], [772, 472], [760, 434], [812, 390], [840, 332],
+  ]);
+  const FD = 0.28, FB = 0.035;
+  bodywork.add(bodyPanel(frontShape, FD, FB, M.body, tFront));
+  const frontDecal = makeDecal(frontShape, FD / 2 + FB, ({ poly, text, ctx, X, Y, S, livery, label, brand }) => {
+    poly([[0.06, 0.26], [0.2, 0.24], [0.56, 0.78], [0.42, 0.86]], livery.secondary);
+    // kotak catur ala Satria RR
+    ctx.fillStyle = livery.accent;
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) {
+      if ((i + j) % 2) continue;
+      const cx = 0.14 + i * 0.05 + j * 0.03, cy = 0.33 + i * 0.07 - j * 0.04;
+      ctx.fillRect(X(cx), Y(cy + 0.03), 0.03 * S, 0.03 * S);
+    }
+    const big = brand === 'SUZUKI' && /SATRIA/.test(label) ? 'RR' : label.split(' ')[0];
+    text(big, 0.33, 0.66, big.length > 3 ? 0.07 : 0.11, lum(livery.body) > 0.55 ? '#d7141f' : '#f4f4f4', 'Anton', -0.35);
+    text(label, 0.25, 0.45, 0.032, lum(livery.secondary) > 0.55 ? '#111' : '#fff', 'Anton', -1.0);
+  }, tFront, 48);
+  frontDecal.meshes.forEach((m) => bodywork.add(m));
+  decals.push(frontDecal);
+
+  // batok setang + lampu depan
+  const batokShape = splineShape([[845, 172], [882, 132], [942, 120], [992, 150], [1012, 202], [1000, 252], [930, 264], [860, 256], [840, 214]]);
+  bodywork.add(bodyPanel(batokShape, 0.26, 0.03, M.body, (x, y) => 0.75 + 0.25 * clamp01((y - 0.8) / 0.2)));
+  const hl = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.075, 0.17, 2, 0.015), M.head);
+  hl.position.copy(P3(1022, 228));
+  hl.rotation.z = -0.35;
+  bodywork.add(hl);
+  for (const z of [-0.155, 0.155]) {
+    const sein = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.035, 0.05, 2, 0.012), amber);
+    sein.position.copy(P3(1008, 236, z));
+    bodywork.add(sein);
+  }
+  // plat nomor depan putih
+  const plate = new THREE.Mesh(new RoundedBoxGeometry(0.012, 0.11, 0.2, 2, 0.01), new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.5 }));
+  plate.position.copy(P3(1062, 318));
+  plate.rotation.z = -0.5;
+  bodywork.add(plate);
+  const speedo = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.02, 0.18, 2, 0.008), M.black);
+  speedo.position.copy(P3(930, 124));
+  speedo.rotation.z = -0.15;
+  bodywork.add(speedo);
+
+  // setang, grip, spion
+  for (const s of [-1, 1]) {
+    const a = P3(905, 150, s * 0.14), b = P3(840, 128, s * 0.34);
+    bike.add(rod(a, b, 0.011, M.chrome));
+    bike.add(rod(b.clone().lerp(a, 0.4), b, 0.018, M.rubber));
+    const m0 = P3(880, 140, s * 0.2), m1 = P3(860, 20, s * 0.28);
+    bike.add(rod(m0, m1, 0.006, M.black));
+    const mir = new THREE.Mesh(new RoundedBoxGeometry(0.02, 0.05, 0.1, 2, 0.01), M.black);
+    mir.position.copy(m1);
+    bike.add(mir);
+  }
+
+  // bodi tengah
+  const centerShape = splineShape([[636, 346], [700, 334], [780, 358], [836, 388], [800, 430], [740, 446], [680, 440], [640, 410]]);
+  bodywork.add(bodyPanel(centerShape, 0.15, 0.025, M.body)); // ±0.10: lebih ramping dari buntut (±0.125) & cover silver (±0.11)
+
+  // cover samping silver (khas Satria)
+  const silverShape = splineShape([[452, 440], [560, 428], [660, 432], [716, 470], [702, 530], [622, 568], [520, 566], [456, 520]]);
+  bodywork.add(bodyPanel(silverShape, 0.18, 0.02, silverPlastic));
+
+  // bodi belakang / buntut
+  const rearShape = splineShape([
+    [163, 292], [200, 276], [262, 268], [400, 282], [560, 296], [650, 322], [668, 352], [620, 392],
+    [545, 425], [470, 446], [330, 446], [250, 420], [195, 370], [166, 330],
+  ]);
+  const RD = 0.2, RB = 0.025;
+  bodywork.add(bodyPanel(rearShape, RD, RB, M.body, tRear));
+  const rearDecal = makeDecal(rearShape, RD / 2 + RB, ({ poly, text, livery, number, brand }) => {
+    const ink = lum(livery.body) > 0.55 ? '#111' : '#fff';
+    poly([[-0.9, 0.69], [-0.5, 0.58], [-0.05, 0.5], [-0.05, 0.545], [-0.5, 0.625], [-0.9, 0.74]], livery.secondary);
+    poly([[-0.9, 0.745], [-0.5, 0.63], [-0.05, 0.552], [-0.05, 0.566], [-0.5, 0.645], [-0.9, 0.76]], livery.accent);
+    text(brand, -0.44, 0.69, 0.065, ink, 'Anton', 0.08);
+    text(number, -0.8, 0.66, 0.05, lum(livery.secondary) > 0.55 ? '#111' : '#fff', 'Anton', 0.2);
+  }, tRear, 48);
+  rearDecal.meshes.forEach((m) => bodywork.add(m));
+  decals.push(rearDecal);
+
+  // jok panjang
+  const seatShape = splineShape([[238, 262], [330, 257], [450, 267], [560, 279], [640, 286], [678, 299], [690, 324], [660, 346], [560, 330], [450, 316], [330, 302], [250, 294]]);
+  bodywork.add(bodyPanel(seatShape, 0.21, 0.035, M.seat, tSeat));
+
+  // stoplamp + behel
+  const tl = new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.075, 0.15, 3, 0.02), M.tail);
+  tl.position.copy(P3(172, 308));
+  tl.rotation.z = 0.5;
+  bodywork.add(tl);
+  for (const z of [-0.085, 0.085]) {
+    const rail = new THREE.CatmullRomCurve3([P3(305, 300, z), P3(255, 268, z), P3(214, 250, z * 0.8), P3(205, 252, 0)]);
+    bike.add(new THREE.Mesh(new THREE.TubeGeometry(rail, 24, 0.011, 8), M.chrome));
+  }
+
+  // spakbor belakang (hitam) & depan
+  const mudShape = splineShape([[262, 420], [205, 432], [150, 466], [100, 508], [108, 522], [170, 494], [240, 456], [276, 440]]);
+  bike.add(bodyPanel(mudShape, 0.09, 0.01, M.black));
+  const fenderShape = splineShape([[1000, 352], [1080, 362], [1160, 378], [1228, 408], [1215, 421], [1150, 406], [1070, 399], [1000, 398]]);
+  bike.add(bodyPanel(fenderShape, 0.11, 0.02, M.body, (x, y) => 0.75 + 0.25 * clamp01((0.75 - x) / 0.2)));
+
+  return { decals, stinger, wF, wR };
 }
 
 // ------------------------------------------------------------
@@ -172,6 +463,7 @@ export function createViewer(container, opts = {}) {
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 12 });
   key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.025;
   key.shadow.radius = 4;
   scene.add(key);
   const rim = new THREE.DirectionalLight(0xff3a20, 1.6);
@@ -215,6 +507,7 @@ export function createViewer(container, opts = {}) {
     chamber: new THREE.MeshStandardMaterial({ color: 0x9c9a96, metalness: 1, roughness: 0.26 }),
     disc: new THREE.MeshStandardMaterial({ color: 0xb0b0b0, metalness: 1, roughness: 0.35 }),
     spring: new THREE.MeshStandardMaterial({ color: 0xffd400, metalness: 0.4, roughness: 0.35 }),
+    red: new THREE.MeshStandardMaterial({ color: 0xd7141f, metalness: 0.3, roughness: 0.4 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x1e2430, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.5, clearcoat: 1 }),
     head: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff1c4, emissiveIntensity: 1.4 }),
     tail: new THREE.MeshStandardMaterial({ color: 0xff2010, emissive: 0xff1000, emissiveIntensity: 1.2 }),
@@ -226,6 +519,7 @@ export function createViewer(container, opts = {}) {
   const bodywork = new THREE.Group(); // removable for "Lepas Bodi"
   bike.add(bodywork);
 
+  function buildSport() {
   const R = 0.325; // wheel radius
   const FRONT = v3(0.7, R), REAR = v3(-0.68, R);
   const HEAD = v3(0.47, 0.98), PIVOT = v3(-0.12, 0.52);
@@ -466,14 +760,19 @@ export function createViewer(container, opts = {}) {
   const tl = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.04, 0.13, 2, 0.01), M.tail);
   tl.position.set(-0.815, 0.985, 0);
   bodywork.add(tl);
+  return { decals: [fairDecal, tailDecal], stinger: STINGER, wF, wR };
+  }
+
+  const built = opts.model === 'underbone' ? buildUnderbone({ bike, bodywork, M, airCooled }) : buildSport();
+  const { wF, wR } = built;
+  const STINGER = built.stinger;
 
   bike.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
 
   // ---------- livery ----------
   function paintAll() {
-    const o = { number: state.number, label: state.label };
-    fairDecal.paint(state.livery, o);
-    tailDecal.paint(state.livery, o);
+    const o = { number: state.number, label: state.label, brand: (opts.brand || 'RRHG').toUpperCase() };
+    built.decals.forEach((d) => d.paint(state.livery, o));
   }
   function setLivery(l) {
     state.livery = l;

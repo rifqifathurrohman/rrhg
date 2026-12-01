@@ -205,6 +205,9 @@ import('./viewer3d.js')
       livery: bike.liveries[0],
       number: bike.number,
       label: bike.name,
+      brand: bike.brand,
+      // bebek/underbone untuk Satria & motor bebek lain, sport untuk sisanya
+      model: bike.model || (/satria|125z|f1zr|sigma|rk cool|supra|wave|kirana|karisma|astrea|nova dash|family|v80|mio|scoopy|qbix/i.test(bike.name) ? 'underbone' : 'sport'),
       cooling: bike.specs.Pendingin,
       onRpm: (r) => (document.getElementById('rpmBar').style.width = Math.round(r * 100) + '%'),
     });
