@@ -446,3 +446,6 @@ html, body { overflow-x: clip; }
 .marquee { contain: paint; }
 
 .timeline p b.founder { font-family: inherit; font-style: normal; font-size: inherit; color: var(--ink); }
+
+/* layar sempit: petunjuk 3D jangan tertimpa tombol */
+@media (max-width: 640px) { .v-label .hint { display: none; } }
