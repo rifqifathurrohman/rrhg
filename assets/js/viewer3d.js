@@ -851,6 +851,22 @@ export function createViewer(container, opts = {}) {
     o1.start(); o2.start(); ns.start();
     audio = { ac, master, lp, o1, o2 };
   }
+  // HP: suara web baru boleh jalan setelah sentuhan selesai (touchend/click).
+  // Dipanggil dari setiap sentuhan di halaman, jadi saat tombol GAS ditekan audio sudah "terbuka".
+  function unlockAudio() {
+    initAudio();
+    if (!audio) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone: tetap bunyi walau mode senyap
+    if (audio.ac.state !== 'running') audio.ac.resume().catch(() => {});
+    if (!audio.unlocked) {
+      const b = audio.ac.createBuffer(1, 1, 22050); // buffer hening 1 sampel untuk membuka audio iOS
+      const src = audio.ac.createBufferSource();
+      src.buffer = b;
+      src.connect(audio.ac.destination);
+      src.start(0);
+      audio.unlocked = true;
+    }
+  }
   function updateAudio() {
     if (!audio) return;
     const { ac, master, lp, o1, o2 } = audio;
@@ -946,9 +962,10 @@ export function createViewer(container, opts = {}) {
     setView,
     resize,
     throttle(on) {
-      if (on) { initAudio(); audio && audio.ac.state === 'suspended' && audio.ac.resume(); }
+      if (on) unlockAudio();
       state.throttle = on;
     },
+    unlockAudio,
     toggleAutoRotate() { return (state.autoRotate = !state.autoRotate); },
     toggleSound() { return (state.sound = !state.sound); },
     toggleFairing() { state.fairing = !state.fairing; bodywork.visible = state.fairing; return !state.fairing; },

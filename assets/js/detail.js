@@ -240,6 +240,9 @@ import('./viewer3d.js')
     const up = () => { gas.classList.remove('rev'); viewer.throttle(false); };
     gas.addEventListener('pointerdown', down);
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => gas.addEventListener(ev, up));
+    gas.addEventListener('contextmenu', (e) => e.preventDefault()); // tahan lama di HP jangan buka menu
+    // HP: buka audio dari sentuhan apa pun di halaman (touchend/click dihitung sebagai interaksi pengguna)
+    ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, () => viewer.unlockAudio(), { passive: true }));
     addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && e.target === document.body) down(e); });
     addEventListener('keyup', (e) => { if (e.code === 'Space') up(); });
   })

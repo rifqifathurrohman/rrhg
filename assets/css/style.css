@@ -449,3 +449,6 @@ html, body { overflow-x: clip; }
 
 /* layar sempit: petunjuk 3D jangan tertimpa tombol */
 @media (max-width: 640px) { .v-label .hint { display: none; } }
+
+/* tombol GAS di HP: tahan lama tidak dianggap scroll / tekan-lama */
+.gas-btn { touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
