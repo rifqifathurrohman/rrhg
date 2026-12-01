@@ -1,0 +1,8 @@
+# foto mentah dari kamera (1,8 GB) — versi web ada di assets/img
+NEW/
+# konfigurasi lokal Claude / editor
+.claude/
+.vscode/
+Thumbs.db
+desktop.ini
+.DS_Store

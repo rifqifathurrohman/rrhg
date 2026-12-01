@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Detail Motor — RRHG</title>
+  <meta name="theme-color" content="#f3efe5" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,100,800;0,100,900;0,125,900;1,100,900;1,125,900&family=JetBrains+Mono:wght@400;600&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="icon" type="image/png" href="assets/img/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <a href="index.html" class="logo" aria-label="RRHG Inspiring — Home"><span data-logo="light"></span></a>
+      <nav class="nav-links">
+        <a href="index.html#stok">Stok</a>
+        <a href="index.html#knalpot">Knalpot</a>
+        <a href="index.html#layanan">Layanan</a>
+        <a href="index.html#garasi">Garasi</a>
+        <a href="index.html#kontak">Kontak</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" id="navWa" href="#">Chat WA</a>
+      <button class="nav-burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="mnav" id="mnav">
+    <a href="index.html#stok">Stok</a><a href="index.html#knalpot">Knalpot</a><a href="index.html#layanan">Layanan</a><a href="index.html#garasi">Garasi</a><a href="index.html#kontak">Kontak</a>
+  </div>
+
+  <main id="app"><div class="note" style="height:100vh;display:grid;place-items:center">Manasin mesin…</div></main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-logo" data-logo></div>
+      <div class="foot-big">#SmallEngineSepaySepoy</div>
+      <div class="foot-row">
+        <span>© <span id="yr"></span> Roadrunner Home Garage · Est. 2013 · RRHG® merek terdaftar IDM001388063</span>
+        <a href="index.html">← Kembali ke semua stok</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox"><button class="lb-nav prev" data-step="-1" aria-label="Sebelumnya">‹</button><img alt="" /><button class="lb-nav next" data-step="1" aria-label="Berikutnya">›</button></div>
+
+  <script type="module" src="assets/js/detail.js"></script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RRHG Inspiring — Roadrunner Home Garage · Motor 2 Tak Klasik</title>
+  <meta name="description" content="RRHG — Restoration & Modification, Parts, Build & Sale motor 2 tak klasik. Satria, NSR, RG-V, Ninja. Pulogebang, Jakarta Timur." />
+  <meta name="theme-color" content="#f3efe5" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,100,800;0,100,900;0,125,900;1,100,900;1,125,900&family=JetBrains+Mono:wght@400;600;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="icon" type="image/png" href="assets/img/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <a href="index.html" class="logo" aria-label="RRHG Inspiring — Home"><span data-logo="light"></span></a>
+      <nav class="nav-links">
+        <a href="#stok">Stok</a>
+        <a href="#knalpot">Knalpot</a>
+        <a href="#layanan">Layanan</a>
+        <a href="#sold">Sold!</a>
+        <a href="#garasi">Garasi</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" data-wa="Halo RRHG, mau tanya stok motor 2 tak dong 🙏" href="#">Chat WA</a>
+      <button class="nav-burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="mnav" id="mnav">
+    <a href="#stok">Stok</a><a href="#knalpot">Knalpot</a><a href="#layanan">Layanan</a><a href="#sold">Sold!</a><a href="#garasi">Garasi</a><a href="#kontak">Kontak</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero halftone">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-kicker"><span>Est. 2013</span><span>Restoration &amp; Modification</span><span>Parts</span><span>Build &amp; Sale</span></div>
+          <h1>Small Engine <span class="blue">Sepay</span> <span class="hl">Sepoy</span></h1>
+          <p class="hero-lead">Garasi rumahan di Pulogebang yang menghidupkan lagi <b>motor 2 tak klasik</b> — Satria, NSR, RG-V, Ninja. Tiap unit kami garap sampai layak masuk sampul <b>RRHG Inspiring</b>.</p>
+          <div class="hero-ctas">
+            <a href="#stok" class="btn btn-primary">Lihat Stok <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-ghost" data-ig href="#">@roadrunnerhomegarage</a>
+          </div>
+          <div class="hero-stats">
+            <div><b data-followers>41.5K</b><span>Followers IG</span></div>
+            <div><b>2T</b><span>Spesialis</span></div>
+            <div><b data-count>0</b><span>Edisi / Unit</span></div>
+          </div>
+        </div>
+        <div id="heroCover"></div>
+      </div>
+
+      <div class="highlights" id="highlights"></div>
+    </div>
+  </section>
+
+  <div class="marquee"><div class="marquee-track" data-marquee>
+    <span>RRHG Inspiring</span><span>Superbike Parts For Classics</span><span>In Stock!</span><span>Small Engine Sepay Sepoy</span>
+  </div></div>
+
+  <!-- STOK -->
+  <section id="stok">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow">Edisi Terbaru</div>
+          <h2 class="sec-title">Stok <em>&amp;</em> Project</h2>
+        </div>
+        <p class="sec-desc">Tiap unit = satu edisi majalah. Klik sampulnya buat lihat galeri foto, spesifikasi, dan <b>3D view</b> — puter motornya, ganti livery, sampai buka gas.</p>
+      </div>
+      <div class="filters reveal" id="filters">
+        <button class="chip active" data-brand="all">Semua</button>
+        <button class="chip" data-status="ready">In Stock!</button>
+        <button class="chip" data-status="sold">Sold!</button>
+        <button class="chip" data-status="done">Project Done</button>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Cari Satria, NSR…" />
+        </label>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="more-wrap"><button class="btn btn-ghost" id="more" hidden>Tampilkan lebih banyak</button></div>
+    </div>
+  </section>
+
+
+  <!-- KNALPOT RRHG -->
+  <section id="knalpot" class="sec-dark">
+    <div class="wrap exhaust">
+      <div class="ex-media reveal">
+        <div class="ex-photo" id="exPhoto"><img id="exMain" alt="Knalpot RRHG terpasang di Suzuki Satria 120" /><span class="stk st-ready">Exclusive!</span></div>
+        <div class="thumbs ex-thumbs" id="exThumbs"></div>
+      </div>
+      <div class="reveal">
+        <div class="eyebrow" id="exTag"></div>
+        <h2 class="sec-title">Knalpot <em>RRHG</em></h2>
+        <p class="ex-desc" id="exDesc"></p>
+        <dl class="ex-specs" id="exSpecs"></dl>
+        <div class="ex-ctas">
+          <a class="btn btn-primary" id="exWa" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.1.3.6 1.1 1.4 1.8 1 .9 1.8 1.1 2 1.2.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.8-.1 1.5z"/></svg>
+            Tanya Stok Knalpot
+          </a>
+          <a class="btn btn-ghost" id="exFit" target="_blank" rel="noopener">Cocok buat motor gue?</a>
+        </div>
+        <p class="ex-note">Stok, harga &amp; ketersediaan per tipe motor langsung dijawab via WhatsApp.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYANAN -->
+  <section id="layanan" class="sec-dark">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow">What We Do</div>
+          <h2 class="sec-title">Layanan <em>Garasi</em></h2>
+        </div>
+        <p class="sec-desc">Dari motor mangkrak di kolong sampai siap difoto di pinggir rel. Semua dikerjain tangan sendiri.</p>
+      </div>
+      <div class="services reveal">
+        <div class="svc">
+          <span class="svc-no">^01</span>
+          <svg class="svc-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M30 6a10 10 0 0 0-9 14L6 35l7 7 15-15a10 10 0 0 0 14-9l-6 2-4-4z"/></svg>
+          <h3>Restoration &amp; Modification</h3>
+          <p>Bongkar total, rebuild mesin, cat ulang livery original atau custom, sampai detail baut. Mau standar pabrik atau modif rapi, bisa.</p>
+        </div>
+        <div class="svc">
+          <span class="svc-no">^02</span>
+          <svg class="svc-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 30h14l4-6h10c6 0 10 3 12 6M8 30a6 6 0 1 0 0 1M44 30v4h-6"/><path d="M22 24l-2-8h-6"/></svg>
+          <h3>Parts</h3>
+          <p>Hunting part langka 2 tak — original, copotan, sampai racing. Plus knalpot racing stainless buatan sendiri.</p>
+          <a class="tag" href="#knalpot">Lihat Knalpot RRHG →</a>
+        </div>
+        <div class="svc">
+          <span class="svc-no">^03</span>
+          <svg class="svc-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="32" r="7"/><circle cx="37" cy="32" r="7"/><path d="M11 32l8-12h10l8 12M19 20l-3-6h-4M29 20l4-8h5"/></svg>
+          <h3>Build &amp; Sale</h3>
+          <p>Unit hasil restorasi siap pinang, dikirim ke seluruh Jawa. Mau build pesanan sesuai selera? Tinggal ngobrol konsepnya.</p>
+        </div>
+      </div>
+
+      <div class="process reveal">
+        <div class="step"><h4>Ngobrol</h4><p>DM IG atau chat WA. Ceritain motor impian lo.</p></div>
+        <div class="step"><h4>Cek Unit</h4><p>Inspeksi kondisi &amp; estimasi biaya yang jujur.</p></div>
+        <div class="step"><h4>Garap</h4><p>Update progres foto &amp; video di story.</p></div>
+        <div class="step"><h4>Masuk Sampul</h4><p>Photoshoot, serah terima, kirim ke kota lo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLD -->
+  <section id="sold">
+    <div class="wrap shipped">
+      <div class="reveal">
+        <div class="eyebrow">Sold!</div>
+        <h2 class="sec-title">Udah Nyebar <em>Ke Mana-Mana</em></h2>
+        <p>Unit hasil garapan RRHG sudah dipinang dan dikirim ke luar kota. Cek highlight <b>SOLD!</b> di Instagram buat lihat siapa aja yang udah jadi keluarga 2 tak RRHG.</p>
+        <div class="ship-list" id="shipList"></div>
+        <div style="margin-top:32px"><a class="btn btn-ink" data-ig href="#">Lihat Highlight Sold!</a></div>
+      </div>
+      <div class="collage reveal" id="collage"></div>
+    </div>
+  </section>
+
+  <div class="marquee alt"><div class="marquee-track" data-marquee>
+    <span>Satria R 120</span><span>NSR 150 SP</span><span>RG-V 150S</span><span>Ninja 150 SP</span><span>Knalpot RRHG Exclusive</span>
+  </div></div>
+
+  <!-- GARASI -->
+  <section id="garasi">
+    <div class="wrap about">
+      <div class="about-img reveal">
+        <img src="https://rrhglife.wordpress.com/wp-content/uploads/2024/11/poto.jpg?w=1200" alt="Garasi Roadrunner Home Garage" loading="lazy" />
+        <span class="sticker-note">Est. 2013 · Pulogebang</span>
+      </div>
+      <div class="reveal">
+        <div class="eyebrow">Our Garage</div>
+        <h2 class="sec-title">Dari Garasi <em>Rumah</em></h2>
+        <p style="margin-top:24px">Didirikan oleh <b>Dimas Putra Rusmanto</b> pada 2013, Roadrunner Home Garage adalah bengkel rumahan di Pulogebang, Jakarta Timur, yang fokus ke motor 2 tak klasik. Kami percaya mesin kecil punya jiwa besar — <b>small engine, sepay sepoy</b>.</p>
+        <p>Stok terbaru selalu kami update di highlight <b>IN STOCK!</b> Instagram, lengkap dengan foto-foto ala sampul majalah.</p>
+        <div class="stats">
+          <div class="stat"><b>41.5K</b><span>Followers</span></div>
+          <div class="stat"><b>2013</b><span>Berdiri</span></div>
+          <div class="stat"><b>®</b><span>Merek terdaftar</span></div>
+        </div>
+        <a class="btn btn-ghost" data-ig href="#">Follow @roadrunnerhomegarage</a>
+      </div>
+    </div>
+
+    <div class="wrap history">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow">Sejarah</div>
+          <h2 class="sec-title">Est. <em>2013</em></h2>
+        </div>
+        <p class="sec-desc">Lebih dari satu dekade ngoprek motor kecil dari garasi rumah — sampai jadi merek yang terdaftar resmi.</p>
+      </div>
+      <div class="history-grid">
+        <ol class="timeline reveal">
+          <li><b>2013</b><h4>Garasi rumah di Pulogebang</h4><p>Roadrunner Home Garage didirikan oleh <b class="founder">Dimas Putra Rusmanto</b> dari garasi rumah di Pulogebang, Jakarta Timur — mulai dari hobi ngoprek motor 2 tak.</p></li>
+          <li><b>2021</b><h4>Mulai rutin di Instagram</h4><p>Project restorasi dan unit stok mulai rutin didokumentasikan di @roadrunnerhomegarage.</p></li>
+          <li><b>2024</b><h4>Gaya foto khas RRHG</h4><p>Tiap unit punya sesi foto studio dan sampul "RRHG" sendiri. Puluhan motor pelanggan dan stok digarap dan dikirim ke berbagai daerah.</p></li>
+          <li><b>Apr 2025</b><h4>Daftar merek ke DJKI</h4><p>Merek "RRHG SMALLENGINESEPAYSEPOY" diajukan ke Direktorat Jenderal Kekayaan Intelektual.</p></li>
+          <li><b>Okt 2025</b><h4>Resmi terdaftar</h4><p>Merek RRHG terdaftar dengan nomor IDM001388063 untuk jasa bengkel kendaraan bermotor.</p></li>
+          <li><b>2026</b><h4>RRHG Inspiring Magazine</h4><p>Format sampul majalah untuk tiap unit, 41.5K followers, dan 80+ motor terdokumentasi sejak 2024.</p></li>
+        </ol>
+        <aside class="tm-card reveal">
+          <div class="tm-badge">®</div>
+          <div class="eyebrow">Merek Terdaftar · HAKI</div>
+          <h3>RRHG SMALLENGINESEPAYSEPOY</h3>
+          <dl class="spec-table">
+            <div class="spec-row"><dt>Status</dt><dd>(TM) Didaftar</dd></div>
+            <div class="spec-row"><dt>Pemilik</dt><dd>Dimas Putra Rusmanto</dd></div>
+            <div class="spec-row"><dt>No. Registrasi</dt><dd>IDM001388063</dd></div>
+            <div class="spec-row"><dt>Terdaftar</dt><dd>20 Oktober 2025</dd></div>
+            <div class="spec-row"><dt>No. Permohonan</dt><dd>JID2025034482</dd></div>
+            <div class="spec-row"><dt>Kelas</dt><dd>37 — Jasa bengkel kendaraan bermotor</dd></div>
+            <div class="spec-row"><dt>Pelindungan</dt><dd>s.d. 23 April 2035</dd></div>
+          </dl>
+          <a class="btn btn-ghost" href="https://pdki-indonesia.dgip.go.id/detail/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" target="_blank" rel="noopener">Cek di PDKI DJKI →</a>
+          <p class="note">Sumber: Pangkalan Data Kekayaan Intelektual (PDKI), DJKI Kementerian Hukum.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTAK -->
+  <section id="kontak" style="padding-top:24px">
+    <div class="wrap">
+      <div class="cta reveal">
+        <span class="cta-bg">2T</span>
+        <h2>Mau masuk sampul berikutnya?</h2>
+        <p>Tanya stok motor, stok knalpot RRHG, konsultasi restorasi, atau cari part langka. Langsung chat aja.</p>
+        <a class="btn btn-ink" data-wa="Halo RRHG, saya mau konsultasi motor 2 tak." href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.1.3.6 1.1 1.4 1.8 1 .9 1.8 1.1 2 1.2.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.8-.1 1.5z"/></svg>
+          Chat WhatsApp
+        </a>
+      </div>
+      <div class="contact-grid reveal" id="contacts"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-logo" data-logo></div>
+      <div class="foot-big">#SmallEngineSepaySepoy</div>
+      <div class="foot-row">
+        <span>© <span id="yr"></span> Roadrunner Home Garage · Est. 2013 · RRHG® merek terdaftar IDM001388063</span>
+        <span>Pulogebang, Jakarta Timur</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
